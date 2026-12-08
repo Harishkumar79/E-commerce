@@ -77,32 +77,48 @@ function SearchProducts() {
 
     // console.log('searchResults', searchResults);
 
-    return <div className="container mx-auto md:px-6 px-4 py-8">
-        <div className="flex justify-center mb-8 ">
-            <div className=" w-full flex items-center">
-                <Input
-                className = " py-6"
-                value = { keyword }
-                name = "keyword"
-                onChange = {(event) => setKeyword(event.target.value)}
-                placeholder = "Search Products..."
-                />
+    return (
+        <div className="mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div className="flex justify-center mb-6 sm:mb-8">
+                <div className="w-full max-w-2xl flex items-center">
+                    <Input
+                        className="h-11 sm:h-12 px-4 text-sm sm:text-base"
+                        value={keyword}
+                        name="keyword"
+                        onChange={(event) => setKeyword(event.target.value)}
+                        placeholder="Search products..."
+                    />
+                </div>
             </div>
+            {!searchResults.length ? (
+                <div className="py-10 sm:py-16 text-center">
+                    <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground">
+                        {keyword.trim().length > 2 ? "No results found!" : "Search for products"}
+                    </h1>
+                    <p className="mt-2 text-xs sm:text-sm text-muted-foreground">
+                        {keyword.trim().length > 2
+                            ? "Try adjusting your search keyword."
+                            : "Type at least 3 characters to start searching."}
+                    </p>
+                </div>
+            ) : null}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                {searchResults.map((item) => (
+                    <ShoppingProductTile
+                        handleAddToCart={handleAddToCart}
+                        product={item}
+                        key={item._id}
+                        handleGetProductDetails={handleGetProductDetails}
+                    />
+                ))}
+            </div>
+            <ProductDetailsDialog
+                open={openDetailsDialog}
+                setOpen={setOpenDetailsDialog}
+                productDetails={productDetails}
+            />
         </div>
-        {
-            !searchResults.length ? <h1 className=" text-5xl font-extrabold">No result found!</h1> : 
-            null
-        }
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-            {
-                searchResults.map(item => <ShoppingProductTile handleAddToCart={handleAddToCart}
-                 product={item} key={item._id}
-                 handleGetProductDetails={handleGetProductDetails}
-                 />)
-            }
-        </div>
-        <ProductDetailsDialog open={openDetailsDialog} setOpen={setOpenDetailsDialog} productDetails={productDetails} />
-    </div>
+    );
 }
 
 export default SearchProducts;

@@ -35,10 +35,20 @@ function App() {
     dispatch(checkAuth(token));
   },[dispatch])
 
-  if(isLoading) return <Skeleton className="w-[100px] h-[20px] rounded-full" />
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen w-full items-center justify-center bg-white p-6">
+        <div className="flex flex-col items-center gap-3 w-full max-w-xs">
+          <Skeleton className="h-8 w-40 rounded-md" />
+          <Skeleton className="h-4 w-full rounded-md" />
+          <Skeleton className="h-4 w-3/4 rounded-md" />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col overflow-hidden bg-white">
+    <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-white">
       <Routes>
         {/* HOME PAGE */}
         <Route path="/" element={

@@ -3,11 +3,12 @@ import ProductDetailsDialog from "@/components/shopping-view/product-details";
 import ShoppingProductTile from "@/components/shopping-view/product-tile";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { sortOptions } from "@/config";
 import { useToast } from "@/hooks/use-toast";
 import { addToCart, fetchCartItems } from "@/store/shop/cart-slice";
 import { fetchAllFilteredProduct, fetchProductDetails } from "@/store/shop/product-slice";
-import { ArrowUpDownIcon } from "lucide-react";
+import { ArrowUpDownIcon, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { createSearchParams, useSearchParams } from "react-router-dom";
@@ -36,6 +37,7 @@ function ShoppingListing() {
     const [sort, setSort] = useState(null);
     const [searchParams, setSearchParams] = useSearchParams();
     const [openDetailsDialog, setOpenDetailsDialog] = useState(false);
+    const [openFilterSheet, setOpenFilterSheet] = useState(false);
     const { toast } = useToast();
 
     const categorySearchParam = searchParams.get('category');
@@ -129,38 +131,76 @@ function ShoppingListing() {
 
     // console.log('productList', productList);
 
+    const activeFilterCount = Object.values(filters || {}).reduce(
+        (count, arr) => count + (Array.isArray(arr) ? arr.length : 0),
+        0
+    );
+
     return (
-        <div className="grid grid-cols-1 md:grid-cols-[150px_1fr] gap-6 p-4 md:p-6 ">
-            <ProductFilter filters={filters} handleFilter={handleFilter} />
-            <div className=" bg-background w-full rounded-lg shadow-sm">
-                <div className=" p-4 border-b flex items-center justify-between">
-                    <h3 className="text-lg font-extrabold">All products</h3>
-                    <div className="flex items-center gap-3">
-                        <span className=" text-muted-foreground">{productList.length} Product</span>
+        <div className="mx-auto w-full max-w-7xl grid grid-cols-1 lg:grid-cols-[230px_1fr] xl:grid-cols-[250px_1fr] gap-4 lg:gap-6 px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+            <div className="hidden lg:block self-start sticky top-20">
+                <ProductFilter filters={filters} handleFilter={handleFilter} />
+            </div>
+            <div className="bg-background w-full min-w-0 rounded-lg border shadow-sm">
+                <div className="p-3.5 sm:p-4 border-b flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2">
+                        <h1 className="text-base sm:text-lg font-extrabold">All Products</h1>
+                        <span className="text-xs sm:text-sm text-muted-foreground">
+                            ({productList?.length || 0})
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Sheet open={openFilterSheet} onOpenChange={setOpenFilterSheet}>
+                            <SheetTrigger asChild>
+                                <Button variant="outline" size="sm" className="lg:hidden h-9 px-3 text-xs sm:text-sm gap-1.5">
+                                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                                    <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</span>
+                                </Button>
+                            </SheetTrigger>
+                            <SheetContent side="left" className="w-[84vw] max-w-xs overflow-y-auto p-4">
+                                <SheetHeader className="text-left mb-3">
+                                    <SheetTitle className="text-lg font-bold">Filter Products</SheetTitle>
+                                    <SheetDescription className="sr-only">
+                                        Filter products by category and brand
+                                    </SheetDescription>
+                                </SheetHeader>
+                                <ProductFilter filters={filters} handleFilter={handleFilter} />
+                            </SheetContent>
+                        </Sheet>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="outline" size="sm" className=" flex items-center gap-1">
-                                    <ArrowUpDownIcon className="w-4 h-4" />
+                                <Button variant="outline" size="sm" className="h-9 px-3 text-xs sm:text-sm flex items-center gap-1.5">
+                                    <ArrowUpDownIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                     <span>Sort By</span>
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-[200px]">
                                 <DropdownMenuRadioGroup value={sort} onValueChange={handleSort}>
-                                    {
-                                        sortOptions.map(sortItem => <DropdownMenuRadioItem value={sortItem.id} key={sortItem.id}>{sortItem.label}</DropdownMenuRadioItem>)
-                                    }
+                                    {sortOptions.map((sortItem) => (
+                                        <DropdownMenuRadioItem value={sortItem.id} key={sortItem.id}>
+                                            {sortItem.label}
+                                        </DropdownMenuRadioItem>
+                                    ))}
                                 </DropdownMenuRadioGroup>
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4">
-                    {
-                        productList && productList.length > 0 ?
-                            productList.map(productItem => <ShoppingProductTile handleGetProductDetails={handleGetProductDetails} key={productItem._id} product={productItem}
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 p-3.5 sm:p-4">
+                    {productList && productList.length > 0 ? (
+                        productList.map((productItem) => (
+                            <ShoppingProductTile
+                                handleGetProductDetails={handleGetProductDetails}
+                                key={productItem._id}
+                                product={productItem}
                                 handleAddToCart={handleAddToCart}
-                            />) : null
-                    }
+                            />
+                        ))
+                    ) : (
+                        <p className="col-span-full py-12 text-center text-sm sm:text-base text-muted-foreground">
+                            No products match your selected filters.
+                        </p>
+                    )}
                 </div>
             </div>
             <ProductDetailsDialog open={openDetailsDialog} setOpen={setOpenDetailsDialog} productDetails={productDetails} />

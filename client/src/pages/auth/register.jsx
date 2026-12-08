@@ -42,16 +42,21 @@ function AuthRegister() {
     // console.log(formData);
 
     return (
-        <div className="mx-auto w-full max-w-md space-y-6">
-            <div className="text-center">
-                <h1 className="text-3xl font-bold tracking-tight text-foreground">Create new account</h1>
-                <p className="mt-2">Already have an account ,
-                    <Link className="font-medium ml-2 text-primary hover:underline" to={"/auth/login"}>Login</Link>
+        <div className="mx-auto w-full max-w-md space-y-5 sm:space-y-6 rounded-xl border bg-card p-5 sm:p-8 shadow-sm">
+            <div className="text-center space-y-1.5">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                    Create new account
+                </h1>
+                <p className="text-sm sm:text-base text-muted-foreground">
+                    Already have an account?
+                    <Link className="font-semibold ml-1.5 text-primary hover:underline" to={"/auth/login"}>
+                        Login
+                    </Link>
                 </p>
             </div>
             <CommonForm
                 formControls={registerFormControls}
-                buttonText={"Sign up"}
+                buttonText={"Sign Up"}
                 formData={formData}
                 setFormData={setFormData}
                 onSubmit={onSubmit}

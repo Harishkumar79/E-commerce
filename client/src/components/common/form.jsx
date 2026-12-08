@@ -90,18 +90,18 @@ function CommonForm({ formControls, formData, setFormData, onSubmit, buttonText 
     }
 
     return (
-        <form onSubmit={onSubmit}>
-            <div className="flex flex-col gap-3">
+        <form onSubmit={onSubmit} className="w-full">
+            <div className="flex flex-col gap-3.5 sm:gap-4">
                 {
                     formControls.map(controlItems => <div className="grid w-full gap-1.5" key={controlItems.name}>
-                        <Label className="mb-1 text-left">{controlItems.label}</Label>
+                        <Label htmlFor={controlItems.name} className="text-left text-sm font-medium">{controlItems.label}</Label>
                         {
                             inputByComponentType(controlItems)
                         }
                     </div>)
                 }
             </div>
-            <Button disabled={isBtnDisable} className="mt-2 w-full" type="submit">{buttonText || "Submit"}</Button>
+            <Button disabled={isBtnDisable} className="mt-4 h-10 sm:h-11 w-full text-sm sm:text-base font-medium" type="submit">{buttonText || "Submit"}</Button>
         </form>
     );
 }

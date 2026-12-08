@@ -27,11 +27,15 @@ function PaypalReturnPage() {
     },[[paymentId,payerId , dispatch]])
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle>Processing Payment... please wait!</CardTitle>
-            </CardHeader>
-        </Card>
+        <div className="mx-auto flex w-full max-w-lg items-center justify-center px-4 py-12 sm:py-16">
+            <Card className="w-full p-6 sm:p-8 text-center">
+                <CardHeader className="p-0">
+                    <CardTitle className="text-lg sm:text-2xl font-bold">
+                        Processing Payment... please wait!
+                    </CardTitle>
+                </CardHeader>
+            </Card>
+        </div>
     );
 }
 

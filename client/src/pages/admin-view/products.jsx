@@ -2,7 +2,7 @@ import ProductImageUpload from "@/components/admin-view/image-upload";
 import AdminProductTile from "@/components/admin-view/product-tile";
 import CommonForm from "@/components/common/form";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { addProductFormControls } from "@/config";
 import { useToast } from "@/hooks/use-toast";
 import { addNewProduct, deleteProduct, editProduct, fetchAllProduct } from "@/store/admin/products-slice";
@@ -88,22 +88,39 @@ function AdminProducts() {
 
     return (
         <Fragment>
-            <div className="mb-5 w-full flex justify-end">
-                <Button onClick={() => setOpenCreateproductsDialog(true)}>Add New Product</Button>
+            <div className="mb-5 w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h1 className="text-lg sm:text-xl lg:text-2xl font-bold">Products</h1>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
+                        Manage your product catalog ({productList?.length || 0} items)
+                    </p>
+                </div>
+                <Button
+                    className="w-full sm:w-auto h-10 text-sm"
+                    onClick={() => setOpenCreateproductsDialog(true)}
+                >
+                    Add New Product
+                </Button>
             </div>
 
             {/* Product List */}
-            <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
-                {productList && productList.length > 0
-                    ? productList.map((productItem) => (
-                        <AdminProductTile setCurrentEditedId={setCurrentEditedId}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                {productList && productList.length > 0 ? (
+                    productList.map((productItem) => (
+                        <AdminProductTile
+                            setCurrentEditedId={setCurrentEditedId}
                             setFormData={setFormData}
-                            setOpenCreateproductsDialog={setOpenCreateproductsDialog} 
-                            key={productItem._id} product={productItem} 
+                            setOpenCreateproductsDialog={setOpenCreateproductsDialog}
+                            key={productItem._id}
+                            product={productItem}
                             handleDelete={handleDelete}
-                            />
+                        />
                     ))
-                    : null}
+                ) : (
+                    <p className="col-span-full rounded-lg border bg-card py-10 text-center text-sm sm:text-base text-muted-foreground">
+                        No products available yet.
+                    </p>
+                )}
             </div>
 
             <Sheet
@@ -113,15 +130,15 @@ function AdminProducts() {
                     setCurrentEditedId(null);
                     setFormData(initialFormData);
                 }}
-
             >
-                <SheetContent side="right" className="overflow-auto">
-                    <SheetHeader>
-                        <SheetTitle>
-                            {
-                                currentEditedId !== null ? 'Edit Product' : 'Add New Product'
-                            }
+                <SheetContent side="right" className="w-[92vw] sm:max-w-md overflow-y-auto p-4 sm:p-6">
+                    <SheetHeader className="text-left">
+                        <SheetTitle className="text-lg sm:text-xl font-bold">
+                            {currentEditedId !== null ? "Edit Product" : "Add New Product"}
                         </SheetTitle>
+                        <SheetDescription className="sr-only">
+                            Fill in product details and upload an image
+                        </SheetDescription>
                     </SheetHeader>
                     <ProductImageUpload
                         imageFile={imageFile}
@@ -132,15 +149,13 @@ function AdminProducts() {
                         imageLoading={imageLoading}
                         isEditMode={currentEditedId !== null}
                     />
-                    <div className="py-6">
+                    <div className="py-5">
                         <CommonForm
                             onSubmit={onSubmit}
                             formData={formData}
                             setFormData={setFormData}
                             formControls={addProductFormControls}
-                            buttonText={
-                                currentEditedId !== null ? 'Edit' : 'Add'
-                            }
+                            buttonText={currentEditedId !== null ? "Update Product" : "Add Product"}
                             isBtnDisable={!isFormValid()}
                         />
                     </div>

@@ -63,7 +63,12 @@
   * {
     @apply border-border;
   }
+  html,
   body {
-    @apply bg-background text-foreground;
+    overflow-x: clip;
+    width: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased min-h-screen;
   }
 }

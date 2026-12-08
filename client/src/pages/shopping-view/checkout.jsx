@@ -32,9 +32,9 @@ function ShoppingCheckout() {
 
     function handleInitiatePaypalPayment() {
 
-        if(cartItems.length === 0){
+        if(!cartItems?.items || cartItems.items.length === 0){
             toast({
-                title : "Your cart is empty . Please add items to proceed",
+                title : "Your cart is empty. Please add items to proceed",
                 variant : "destructive"
             })
 
@@ -99,31 +99,45 @@ function ShoppingCheckout() {
 
 
     return (
-        <div className=" flex flex-col">
-            <div className="relative h-[300px] w-full overflow-hidden">
+        <div className="flex flex-col w-full">
+            <div className="relative h-[160px] sm:h-[220px] md:h-[260px] lg:h-[300px] w-full overflow-hidden">
                 <img
                     src={bannerImg}
-                    className=" h-full w-full object-cover origin-center"
+                    alt="Checkout banner"
+                    className="h-full w-full object-cover object-center"
                 />
             </div>
-            <div className=" grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5 p-5">
-                <Address selectedId={currentSelectedAddress} setCurrentSelectedAddress={setCurrentSelectedAddress} />
-                <div className=" flex flex-col gap-4">
-                    {
-                        cartItems && cartItems.items && cartItems.items.length > 0 ? cartItems.items.map((item) => <UserCartItemsContent key={item.productId} cartItem={item} />) : null
-                    }
+            <div className="mx-auto w-full max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-8 px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+                <div className="min-w-0">
+                    <Address
+                        selectedId={currentSelectedAddress}
+                        setCurrentSelectedAddress={setCurrentSelectedAddress}
+                    />
+                </div>
+                <div className="flex flex-col gap-4 min-w-0 rounded-lg border bg-card p-4 sm:p-6 shadow-sm self-start">
+                    <h2 className="text-lg sm:text-xl font-bold">Order Summary</h2>
+                    <div className="flex flex-col gap-3">
+                        {cartItems && cartItems.items && cartItems.items.length > 0 ? (
+                            cartItems.items.map((item) => (
+                                <UserCartItemsContent key={item.productId} cartItem={item} />
+                            ))
+                        ) : (
+                            <p className="text-sm text-muted-foreground py-4 text-center">
+                                Your cart is empty.
+                            </p>
+                        )}
+                    </div>
 
-                    <div className="mt-8 space-y-4">
-                        <div className="flex justify-between">
+                    <div className="border-t pt-4 mt-2 space-y-4">
+                        <div className="flex justify-between items-center text-base sm:text-lg">
                             <span className="font-bold">Total</span>
                             <span className="font-bold">${totalCartAmount.toFixed(2)}</span>
                         </div>
-                    </div>
-                    <div className=" mt-4 w-full">
-                        <Button onClick={handleInitiatePaypalPayment} className="w-full">
-                        {
-                            isPaymentStart ? "Processing Paypal Payment..." : " Checkout with Paypal"
-                        }
+                        <Button
+                            onClick={handleInitiatePaypalPayment}
+                            className="w-full h-10 sm:h-11 text-sm sm:text-base"
+                        >
+                            {isPaymentStart ? "Processing PayPal Payment..." : "Checkout with PayPal"}
                         </Button>
                     </div>
                 </div>
